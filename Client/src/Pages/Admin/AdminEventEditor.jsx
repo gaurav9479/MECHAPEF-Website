@@ -32,6 +32,8 @@ const DEPARTMENTAL_QR_FIELDS = [
   { fieldName: 'collegeRegNo', fieldType: 'text', isRequired: true }
 ];
 
+const DEFAULT_MCQ_OPTIONS = ['Option 1', 'Option 2'];
+
 const emptyForm = {
   title: '', description: '', descriptionBlocks: [{ type: 'paragraph', text: '' }], category: 'Mechapef-Event',
   startTime: '', endTime: '', venue: '', registrationStartDate: '', registrationDeadline: '',
@@ -246,7 +248,29 @@ const AdminEventEditor = () => {
 
   const updateCustomField = (index, key, value) => {
     const updated = [...form.customFormFields];
-    updated[index][key] = value;
+    updated[index] = { ...updated[index], [key]: value };
+    if (key === 'fieldType' && value === 'mcq' && updated[index].options?.length < 2) {
+      updated[index].options = [...DEFAULT_MCQ_OPTIONS];
+    }
+    f('customFormFields', updated);
+  };
+
+  const setMcqOptionCount = (index, count) => {
+    const optionCount = Math.max(2, Math.min(20, Number(count) || 2));
+    const updated = [...form.customFormFields];
+    const currentOptions = updated[index].options || [];
+    updated[index] = {
+      ...updated[index],
+      options: Array.from({ length: optionCount }, (_, optionIndex) => currentOptions[optionIndex] || `Option ${optionIndex + 1}`)
+    };
+    f('customFormFields', updated);
+  };
+
+  const updateMcqOption = (fieldIndex, optionIndex, value) => {
+    const updated = [...form.customFormFields];
+    const options = [...(updated[fieldIndex].options || [])];
+    options[optionIndex] = value;
+    updated[fieldIndex] = { ...updated[fieldIndex], options };
     f('customFormFields', updated);
   };
 
@@ -892,7 +916,7 @@ const AdminEventEditor = () => {
                   </button>
                 </div>
                 {form.customFormFields.map((field, idx) => (
-                  <div key={idx} style={{ display: 'flex', gap: '12px', marginBottom: '12px', alignItems: 'center', backgroundColor: '#181820', padding: '12px', borderRadius: '8px', border: '1px solid #282830' }}>
+                  <div key={idx} style={{ display: 'flex', gap: '12px', marginBottom: '12px', alignItems: 'center', flexWrap: 'wrap', backgroundColor: '#181820', padding: '12px', borderRadius: '8px', border: '1px solid #282830' }}>
                     <input
                       value={field.fieldName}
                       onChange={e => updateCustomField(idx, 'fieldName', e.target.value)}
@@ -908,6 +932,7 @@ const AdminEventEditor = () => {
                       <option value="text">Text (Short)</option>
                       <option value="textarea">Textarea (Long)</option>
                       <option value="checkbox">Checkbox (Yes/No)</option>
+                      <option value="mcq">MCQ (One Choice)</option>
                       <option value="file">File Upload (Image/PDF)</option>
                     </select>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', whiteSpace: 'nowrap', color: '#ccc' }}>
@@ -920,6 +945,33 @@ const AdminEventEditor = () => {
                     <button type="button" className="btn-danger" onClick={() => removeCustomField(idx)} style={{ padding: '8px 12px' }}>
                       <FaTrash />
                     </button>
+                    {field.fieldType === 'mcq' && (
+                      <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(160px, 0.45fr) minmax(220px, 1fr)', gap: '10px', alignItems: 'start', paddingTop: '4px' }}>
+                        <label style={{ color: '#ccc', fontSize: '0.86rem' }}>
+                          Number of options
+                          <input
+                            type="number"
+                            min="2"
+                            max="20"
+                            value={field.options?.length || 2}
+                            onChange={e => setMcqOptionCount(idx, e.target.value)}
+                            style={{ width: '100%', marginTop: '6px', background: '#101014', color: '#ffffff', border: '1px solid #3a3a48', padding: '9px 12px', borderRadius: '6px' }}
+                          />
+                        </label>
+                        <div style={{ display: 'grid', gap: '8px' }}>
+                          {(field.options || DEFAULT_MCQ_OPTIONS).map((option, optionIndex) => (
+                            <input
+                              key={optionIndex}
+                              value={option}
+                              onChange={e => updateMcqOption(idx, optionIndex, e.target.value)}
+                              placeholder={`Option ${optionIndex + 1}`}
+                              aria-label={`${field.fieldName || 'MCQ'} option ${optionIndex + 1}`}
+                              style={{ background: '#101014', color: '#ffffff', border: '1px solid #3a3a48', padding: '9px 12px', borderRadius: '6px' }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
                 {form.customFormFields.length === 0 && (

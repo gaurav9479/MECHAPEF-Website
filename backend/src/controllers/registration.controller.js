@@ -39,6 +39,22 @@ const getStudentInfoFromRegNo = (collegeRegNo) => {
     };
 };
 
+const validateCustomFormData = (event, customData = {}) => {
+    for (const field of event.customFormFields || []) {
+        const value = customData?.[field.fieldName];
+
+        if (field.isRequired && (value === undefined || value === null || value === '')) {
+            throw new ApiError(HTTP_STATUS.BAD_REQUEST, `Required field missing: ${field.fieldName}`);
+        }
+
+        if (field.fieldType === 'mcq' && value !== undefined && value !== null && value !== '') {
+            if (!Array.isArray(field.options) || !field.options.includes(value)) {
+                throw new ApiError(HTTP_STATUS.BAD_REQUEST, `Invalid selection for: ${field.fieldName}`);
+            }
+        }
+    }
+};
+
 export const appendBackupLog = (action, payload) => {
     try {
         const logEntry = JSON.stringify({
@@ -153,6 +169,8 @@ export const registerForEvent = asyncHandler(async (req, res) => {
     if (!event.isRegistrationOpen) {
         throw new ApiError(HTTP_STATUS.BAD_REQUEST, ERROR_MESSAGES.REGISTRATION_CLOSED);
     }
+
+    validateCustomFormData(event, customData);
 
     const existingRegistration = await Registration.findOne({
         eventId,
@@ -1332,15 +1350,7 @@ export const finalizeTeamRegistration = asyncHandler(async (req, res) => {
         );
     }
 
-    if (event.customFormFields?.length > 0) {
-        const requiredFields = event.customFormFields.filter(f => f.isRequired);
-        for (const field of requiredFields) {
-            const val = customData?.[field.fieldName];
-            if (val === undefined || val === null || val === '') {
-                throw new ApiError(HTTP_STATUS.BAD_REQUEST, `Required field missing: ${field.fieldName}`);
-            }
-        }
-    }
+    validateCustomFormData(event, customData);
 
     registration.registrationStatus = 'Confirmed';
     if (customData) registration.customData = customData;

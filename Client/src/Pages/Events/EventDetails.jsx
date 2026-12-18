@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/Navbar/Navbar';
 import Footer from '../../components/Footer/Footer';
-import { FaGraduationCap } from 'react-icons/fa';
+import { FaGraduationCap, FaTimes } from 'react-icons/fa';
 import { eventService } from '../../services/services';
 import api from '../../services/api';
 import { Helmet } from 'react-helmet-async';
@@ -861,7 +861,18 @@ const EventDetails = () => {
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className={`modal-box reg-modal ${((event.customFormFields && event.customFormFields.length > 0) || event.maxTeamSize > 1) ? 'reg-modal-wide' : ''}`} onClick={e => e.stopPropagation()}>
-            <h2>Register for {event.title}</h2>
+            <div className="registration-modal-heading">
+              <div className="registration-modal-title-wrap">
+                <span className="registration-modal-mark" aria-hidden="true"><FaGraduationCap /></span>
+                <div>
+                  <p>Event Registration</p>
+                  <h2>Register for {event.title}</h2>
+                </div>
+              </div>
+              <button type="button" className="registration-modal-close" onClick={() => setShowModal(false)} aria-label="Close registration form" title="Close">
+                <FaTimes />
+              </button>
+            </div>
 
 
             {event.registrationMode === 'JoinRequests' ? (
@@ -1000,27 +1011,9 @@ const EventDetails = () => {
             ) : (
 
               <form onSubmit={submitRegistration}>
-                <div className={`reg-form-layout ${((event.customFormFields && event.customFormFields.length > 0) || event.maxTeamSize > 1) ? 'reg-form-horizontal' : 'reg-form-vertical'}`}>
-                  <div className="reg-form-left">
-                    <div className="reg-user-info">
-                      <h4>Your Details</h4>
-                      <p><strong>Name:</strong> {user?.name}</p>
-                      <p><strong>Email:</strong> {user?.email}</p>
-                      <p><strong>Reg No:</strong> {user?.collegeRegNo || <span style={{ color: '#ff4444' }}>Not set</span>}</p>
-                      <p><strong>Phone:</strong> {user?.phoneNumber || <span style={{ color: '#ff4444' }}>Not set</span>}</p>
-                      <p><strong>Branch:</strong> {user?.branch || <span style={{ color: '#ff4444' }}>Not set</span>}</p>
-                      <p><strong>Year:</strong> {user?.yearOfStudy ? `${user.yearOfStudy} Year` : <span style={{ color: '#ff4444' }}>Not set</span>}</p>
-                      {(!user?.collegeRegNo || !user?.phoneNumber || !user?.branch || !user?.yearOfStudy) && (
-                        <p style={{ fontSize: '0.8rem', color: '#ffaa00', marginTop: '6px' }}>
-                          ⚠️ Missing info? <a href="/profile" style={{ color: '#00ccff', textDecoration: 'underline' }}>Update Profile</a>
-                        </p>
-                      )}
-                      <p className="reg-auto-note">* These details will be automatically submitted with your registration.</p>
-                    </div>
-                  </div>
-
-                  {((event.customFormFields && event.customFormFields.length > 0) || event.maxTeamSize > 1) && (
-                    <div className="reg-form-right">
+                <div className="reg-form-layout reg-form-vertical reg-form-single-column">
+                  <div className="reg-form-right">
+                    <p className="reg-auto-note">Your account details will be automatically submitted with this registration.</p>
                       {event.maxTeamSize > 1 && (
                         <div className="form-group" style={{ marginTop: '0px' }}>
                           <label>Registration Type</label>
@@ -1040,39 +1033,60 @@ const EventDetails = () => {
 
                       {event.customFormFields && event.customFormFields.length > 0 && (
                         <div className="custom-fields-section">
-                          <h4 style={{ color: '#ff1f01', marginBottom: '15px', marginTop: event.maxTeamSize > 1 ? '20px' : '0px', borderBottom: '1px solid #333', paddingBottom: '10px' }}>
+                          <h4 style={{ color: '#ff1f01', marginBottom: '15px', marginTop: event.maxTeamSize > 1 ? '20px' : '12px', borderBottom: '1px solid #333', paddingBottom: '10px' }}>
                             Additional Information Required
                           </h4>
                           {event.customFormFields.map((field, idx) => (
-                            <div className="form-group" key={idx}>
-                              <label>{field.fieldName} {field.isRequired && '*'}</label>
-                              {field.fieldType === 'text' && (
-                                <input type="text" required={field.isRequired} value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} />
-                              )}
-                              {field.fieldType === 'textarea' && (
-                                <textarea required={field.isRequired} value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} />
-                              )}
-                              {field.fieldType === 'checkbox' && (
-                                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 'normal' }}>
-                                  <input type="checkbox" required={field.isRequired} checked={customData[field.fieldName] || false} onChange={e => handleCustomFieldChange(field.fieldName, e.target.checked)} style={{ width: 'auto' }} />
-                                  Yes / I agree
-                                </label>
-                              )}
-                              {field.fieldType === 'file' && (
-                                <div>
-                                  <input type="file" required={field.isRequired && !customData[field.fieldName]} onChange={e => handleFileUpload(e, field.fieldName)} accept="image/*,.pdf" />
-                                  {fileUploading[field.fieldName] && <span style={{ color: '#ffaa00', fontSize: '0.8rem' }}>Uploading...</span>}
-                                  {customData[field.fieldName]?.url && !fileUploading[field.fieldName] && (
-                                    <span style={{ color: '#00c864', fontSize: '0.8rem', marginLeft: '10px' }}>✓ File uploaded</span>
-                                  )}
-                                </div>
-                              )}
+                            <div className="registration-custom-field" key={idx}>
+                              <div className="registration-custom-field-prompt">
+                                <span className="registration-custom-field-number">{String(idx + 1).padStart(2, '0')}</span>
+                                <label className="registration-custom-field-label">{field.fieldName} {field.isRequired && <span>*</span>}</label>
+                              </div>
+                              <div className="registration-custom-field-control">
+                                {field.fieldType === 'text' && (
+                                  <input type="text" required={field.isRequired} value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} placeholder="Share your answer..." />
+                                )}
+                                {field.fieldType === 'textarea' && (
+                                  <textarea required={field.isRequired} value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} placeholder="Write as much as you'd like..." />
+                                )}
+                                {field.fieldType === 'checkbox' && (
+                                  <label className="registration-choice-label">
+                                    <input type="checkbox" required={field.isRequired} checked={customData[field.fieldName] || false} onChange={e => handleCustomFieldChange(field.fieldName, e.target.checked)} />
+                                    Yes / I agree
+                                  </label>
+                                )}
+                                {field.fieldType === 'mcq' && (
+                                  <div className="registration-choice-list">
+                                    {(field.options || []).map((option, optionIndex) => (
+                                      <label key={`${field.fieldName}-${optionIndex}`} className="registration-choice-label">
+                                        <input
+                                          type="radio"
+                                          name={`custom-field-${idx}`}
+                                          value={option}
+                                          checked={customData[field.fieldName] === option}
+                                          onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)}
+                                          required={field.isRequired}
+                                        />
+                                        {option}
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
+                                {field.fieldType === 'file' && (
+                                  <div>
+                                    <input type="file" required={field.isRequired && !customData[field.fieldName]} onChange={e => handleFileUpload(e, field.fieldName)} accept="image/*,.pdf" />
+                                    {fileUploading[field.fieldName] && <span style={{ color: '#ffaa00', fontSize: '0.8rem' }}>Uploading...</span>}
+                                    {customData[field.fieldName]?.url && !fileUploading[field.fieldName] && (
+                                      <span style={{ color: '#00c864', fontSize: '0.8rem', marginLeft: '10px' }}>✓ File uploaded</span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           ))}
                         </div>
                       )}
-                    </div>
-                  )}
+                  </div>
                 </div>
 
                 <div className="modal-actions" style={{ marginTop: '30px' }}>
@@ -1237,6 +1251,24 @@ const EventDetails = () => {
                     <label>{field.fieldName} {field.isRequired && '*'}</label>
                     {field.fieldType === 'text' && <input type="text" value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} required={field.isRequired} />}
                     {field.fieldType === 'textarea' && <textarea value={customData[field.fieldName] || ''} onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)} required={field.isRequired} />}
+                    {field.fieldType === 'mcq' && (
+                      <div style={{ display: 'grid', gap: '8px' }}>
+                        {(field.options || []).map((option, optionIndex) => (
+                          <label key={`${field.fieldName}-${optionIndex}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 'normal' }}>
+                            <input
+                              type="radio"
+                              name={`draft-custom-field-${idx}`}
+                              value={option}
+                              checked={customData[field.fieldName] === option}
+                              onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)}
+                              required={field.isRequired}
+                              style={{ width: 'auto' }}
+                            />
+                            {option}
+                          </label>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

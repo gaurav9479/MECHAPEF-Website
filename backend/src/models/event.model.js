@@ -123,8 +123,12 @@ const eventSchema = new mongoose.Schema(
             fieldName: { type: String, required: true },
             fieldType: {
                 type: String,
-                enum: ['text', 'textarea', 'checkbox', 'file'],
+                enum: ['text', 'textarea', 'checkbox', 'file', 'mcq'],
                 required: true
+            },
+            options: {
+                type: [String],
+                default: undefined
             },
             isRequired: { type: Boolean, default: false }
         }],
