@@ -83,7 +83,9 @@ const EventDetails = () => {
         const initialData = {};
         if (res.data.data.event.customFormFields) {
           res.data.data.event.customFormFields.forEach(field => {
-            initialData[field.fieldName] = field.fieldType === 'checkbox' ? false : '';
+            initialData[field.fieldName] = field.fieldType === 'checkbox'
+              ? false
+              : field.fieldType === 'multiple-choice' ? [] : '';
           });
         }
         setCustomData(initialData);
@@ -185,6 +187,18 @@ const EventDetails = () => {
     setCustomData(prev => ({ ...prev, [fieldName]: value }));
   };
 
+  const handleMultipleChoiceChange = (fieldName, option, checked) => {
+    setCustomData(prev => {
+      const selected = Array.isArray(prev[fieldName]) ? prev[fieldName] : [];
+      return {
+        ...prev,
+        [fieldName]: checked
+          ? [...new Set([...selected, option])]
+          : selected.filter(value => value !== option)
+      };
+    });
+  };
+
   const handleFileUpload = async (e, fieldName) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -225,7 +239,8 @@ const EventDetails = () => {
         if (field.isRequired) {
           const val = customData[field.fieldName];
           const isEmpty = val === undefined || val === null || val === '' ||
-            (typeof val === 'object' && !val?.url);
+            (Array.isArray(val) && val.length === 0) ||
+            (!Array.isArray(val) && typeof val === 'object' && !val?.url);
           if (isEmpty) {
             showToast(`"${field.fieldName}" is required`, 'error');
             return;
@@ -473,7 +488,10 @@ const EventDetails = () => {
     if (!draftRegistration) return;
 
     if (event.customFormFields?.length > 0) {
-      const requiredMissing = event.customFormFields.find(f => f.isRequired && !customData[f.fieldName]);
+      const requiredMissing = event.customFormFields.find(f => {
+        const value = customData[f.fieldName];
+        return f.isRequired && (!value || (Array.isArray(value) && value.length === 0));
+      });
       if (requiredMissing) {
         showToast(`Please fill the required field: ${requiredMissing.fieldName}`, 'error');
         return;
@@ -1072,6 +1090,20 @@ const EventDetails = () => {
                                     ))}
                                   </div>
                                 )}
+                              {field.fieldType === 'multiple-choice' && (
+                                <div className="registration-choice-list">
+                                  {(field.options || []).map((option, optionIndex) => (
+                                    <label key={`${field.fieldName}-${optionIndex}`} className="registration-choice-label">
+                                      <input
+                                        type="checkbox"
+                                        checked={(customData[field.fieldName] || []).includes(option)}
+                                        onChange={e => handleMultipleChoiceChange(field.fieldName, option, e.target.checked)}
+                                      />
+                                      {option}
+                                    </label>
+                                  ))}
+                                </div>
+                              )}
                                 {field.fieldType === 'file' && (
                                   <div>
                                     <input type="file" required={field.isRequired && !customData[field.fieldName]} onChange={e => handleFileUpload(e, field.fieldName)} accept="image/*,.pdf" />
@@ -1262,6 +1294,21 @@ const EventDetails = () => {
                               checked={customData[field.fieldName] === option}
                               onChange={e => handleCustomFieldChange(field.fieldName, e.target.value)}
                               required={field.isRequired}
+                              style={{ width: 'auto' }}
+                            />
+                            {option}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {field.fieldType === 'multiple-choice' && (
+                      <div style={{ display: 'grid', gap: '8px' }}>
+                        {(field.options || []).map((option, optionIndex) => (
+                          <label key={`${field.fieldName}-${optionIndex}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 'normal' }}>
+                            <input
+                              type="checkbox"
+                              checked={(customData[field.fieldName] || []).includes(option)}
+                              onChange={e => handleMultipleChoiceChange(field.fieldName, option, e.target.checked)}
                               style={{ width: 'auto' }}
                             />
                             {option}

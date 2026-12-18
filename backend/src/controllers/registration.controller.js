@@ -43,12 +43,16 @@ const validateCustomFormData = (event, customData = {}) => {
     for (const field of event.customFormFields || []) {
         const value = customData?.[field.fieldName];
 
-        if (field.isRequired && (value === undefined || value === null || value === '')) {
+        if (field.isRequired && (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0))) {
             throw new ApiError(HTTP_STATUS.BAD_REQUEST, `Required field missing: ${field.fieldName}`);
         }
 
-        if (field.fieldType === 'mcq' && value !== undefined && value !== null && value !== '') {
-            if (!Array.isArray(field.options) || !field.options.includes(value)) {
+        if (['mcq', 'multiple-choice'].includes(field.fieldType) && value !== undefined && value !== null && value !== '') {
+            const selectedOptions = field.fieldType === 'multiple-choice' ? value : [value];
+            const hasInvalidSelection = !Array.isArray(selectedOptions)
+                || !Array.isArray(field.options)
+                || selectedOptions.some(option => !field.options.includes(option));
+            if (hasInvalidSelection) {
                 throw new ApiError(HTTP_STATUS.BAD_REQUEST, `Invalid selection for: ${field.fieldName}`);
             }
         }

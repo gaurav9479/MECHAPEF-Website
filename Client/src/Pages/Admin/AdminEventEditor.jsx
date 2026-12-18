@@ -249,7 +249,7 @@ const AdminEventEditor = () => {
   const updateCustomField = (index, key, value) => {
     const updated = [...form.customFormFields];
     updated[index] = { ...updated[index], [key]: value };
-    if (key === 'fieldType' && value === 'mcq' && updated[index].options?.length < 2) {
+    if (key === 'fieldType' && ['mcq', 'multiple-choice'].includes(value) && updated[index].options?.length < 2) {
       updated[index].options = [...DEFAULT_MCQ_OPTIONS];
     }
     f('customFormFields', updated);
@@ -916,13 +916,14 @@ const AdminEventEditor = () => {
                   </button>
                 </div>
                 {form.customFormFields.map((field, idx) => (
-                  <div key={idx} style={{ display: 'flex', gap: '12px', marginBottom: '12px', alignItems: 'center', flexWrap: 'wrap', backgroundColor: '#181820', padding: '12px', borderRadius: '8px', border: '1px solid #282830' }}>
-                    <input
+                  <div key={idx} className="custom-field-builder-row" style={{ display: 'flex', gap: '12px', marginBottom: '12px', alignItems: 'center', flexWrap: 'wrap', backgroundColor: '#181820', padding: '12px', borderRadius: '8px', border: '1px solid #282830' }}>
+                    <textarea
                       value={field.fieldName}
                       onChange={e => updateCustomField(idx, 'fieldName', e.target.value)}
                       placeholder="Field Name (e.g. GitHub Repository, Problem Statement Choice)"
                       required
-                      style={{ flex: 2, background: '#101014', color: '#ffffff', border: '1px solid #3a3a48', padding: '10px 14px', borderRadius: '8px' }}
+                      rows={Math.min(5, Math.max(1, Math.ceil((field.fieldName?.length || 0) / 48)))}
+                      style={{ flex: 2, minHeight: '42px', background: '#101014', color: '#ffffff', border: '1px solid #3a3a48', padding: '10px 14px', borderRadius: '8px', lineHeight: 1.45, resize: 'vertical' }}
                     />
                     <select
                       value={field.fieldType}
@@ -932,7 +933,8 @@ const AdminEventEditor = () => {
                       <option value="text">Text (Short)</option>
                       <option value="textarea">Textarea (Long)</option>
                       <option value="checkbox">Checkbox (Yes/No)</option>
-                      <option value="mcq">MCQ (One Choice)</option>
+                      <option value="mcq">Single Choice (MCQ)</option>
+                      <option value="multiple-choice">Multiple Choice (Select Many)</option>
                       <option value="file">File Upload (Image/PDF)</option>
                     </select>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', whiteSpace: 'nowrap', color: '#ccc' }}>
@@ -945,8 +947,8 @@ const AdminEventEditor = () => {
                     <button type="button" className="btn-danger" onClick={() => removeCustomField(idx)} style={{ padding: '8px 12px' }}>
                       <FaTrash />
                     </button>
-                    {field.fieldType === 'mcq' && (
-                      <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(160px, 0.45fr) minmax(220px, 1fr)', gap: '10px', alignItems: 'start', paddingTop: '4px' }}>
+                    {['mcq', 'multiple-choice'].includes(field.fieldType) && (
+                      <div className="custom-field-options-builder" style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(160px, 0.45fr) minmax(220px, 1fr)', gap: '10px', alignItems: 'start', paddingTop: '4px' }}>
                         <label style={{ color: '#ccc', fontSize: '0.86rem' }}>
                           Number of options
                           <input

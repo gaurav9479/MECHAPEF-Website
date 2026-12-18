@@ -475,3 +475,53 @@
     text-align: center;
   }
 }
+
+@media (max-width: 560px) {
+  .custom-field-builder-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 13px !important;
+  }
+
+  .custom-field-builder-row > :is(input, textarea):first-child {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    flex: none !important;
+  }
+
+  .custom-field-builder-row > select {
+    min-width: 0;
+    width: 112px;
+    flex: none !important;
+  }
+
+  .custom-field-builder-row > label {
+    min-height: 42px;
+    padding: 0 8px;
+    border: 1px solid #3a3a48;
+    border-radius: 7px;
+    background: #101014;
+    font-size: 0.84rem;
+  }
+
+  .custom-field-builder-row > button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    padding: 0 !important;
+  }
+
+  .custom-field-options-builder {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .custom-field-options-builder > label input {
+    min-height: 42px;
+  }
+}
