@@ -324,10 +324,7 @@ export const getLiveResults = async (req, res) => {
     }
 };
 
-/**
- * Return only questions that an organizer has explicitly broadcast.
- * Route: GET /api/events/live/active
- */
+
 export const getActiveLiveQuestions = async (req, res) => {
     try {
         const events = await Event.find({
@@ -495,10 +492,7 @@ export const resetLiveSession = async (req, res) => {
     }
 };
 
-/**
- * Check if the user has already voted
- * Route: GET /api/events/:eventId/live/status?pollId=...
- */
+
 export const getLiveVoteStatus = async (req, res) => {
     try {
         const { pollId } = req.query;
@@ -528,10 +522,6 @@ export const getLiveVoteStatus = async (req, res) => {
     }
 };
 
-/**
- * Reset a live poll session
- * Route: POST /api/events/:eventId/live/reset
- */
 export const resetLivePoll = async (req, res) => {
     try {
         const { pollId } = req.body;
@@ -558,10 +548,7 @@ export const resetLivePoll = async (req, res) => {
     }
 };
 
-/**
- * Save active poll results permanently to Event Highlights in MongoDB
- * Route: POST /api/events/:eventId/live/save-highlight
- */
+
 export const savePollToHighlights = async (req, res) => {
     try {
         const { eventId } = req.params;

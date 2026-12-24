@@ -1,7 +1,7 @@
 import PendingEmail from '../models/pendingEmail.model.js';
 import sendEmail from '../utils/sendEmail.js';
 
-const EMAIL_DELAY_MS = Number(process.env.ANNOUNCEMENT_EMAIL_DELAY_MS || 120000);
+const EMAIL_DELAY_MS = Number(process.env.ANNOUNCEMENT_EMAIL_DELAY_MS || 5000);
 let isProcessing = false;
 let intervalId = null;
 
@@ -85,7 +85,7 @@ export const startDbEmailWorker = () => {
         } finally {
             isProcessing = false;
         }
-    }, 60000); 
+    }, EMAIL_DELAY_MS);
 };
 
 export const stopDbEmailWorker = () => {
